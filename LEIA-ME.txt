@@ -1,0 +1,138 @@
+DEANDEVBOOT - AUTOMACAO DE MENSAGENS NO WHATSAPP
+=================================================
+Tudo e feito pelo terminal do VS Code (nao tem arquivos .bat).
+
+O QUE PRECISA TER NO COMPUTADOR (Windows 10 ou 11)
+- Node.js versao LTS, Google Chrome e o VS Code
+- Internet estavel e o celular com o WhatsApp que sera usado
+
+1) INSTALACAO (so uma vez) - cole no terminal do VS Code (Ctrl + `)
+   winget install OpenJS.NodeJS.LTS
+   winget install Google.Chrome
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   (feche e abra o VS Code depois disso)
+
+   Descompactar o zip (que esta em Downloads) na Area de Trabalho e entrar na pasta:
+   Expand-Archive "$HOME\Downloads\deandevboot.zip" -DestinationPath "$HOME\Desktop"
+   cd $HOME\Desktop\deandevboot
+   code .
+
+   Instalar as bibliotecas:
+   npm install
+
+2) COMO LIGAR
+   Abra a pasta do projeto no VS Code (Arquivo > Abrir Pasta) e, no terminal:
+   node server.js
+
+   Depois abra no navegador:
+   Start-Process http://localhost:3000
+
+   Va em "Integracoes". No celular: WhatsApp > Aparelhos conectados > Conectar aparelho > leia o QR Code.
+   Quando aparecer "Dispositivo Conectado", esta pronto.
+   Para desligar: Ctrl + C no terminal.
+   IMPORTANTE: nao feche o VS Code nem o terminal enquanto o sistema estiver em uso, senao ele para.
+
+3) COMO USAR (resumo)
+   - Contatos: importe um CSV ou cadastre manualmente. Cada contato mostra: Enviado, Nao enviado, Falhou ou Sem WhatsApp.
+   - Mensagens: escreva a Mensagem A (e a B, opcional, para alternar) e a 2a mensagem
+     (enviada quando o contato responde). Use {nome} para personalizar.
+   - Configuracoes: tempo entre mensagens (1 a 20 min), pausa entre lotes (10 a 50 min),
+     horario de envio (07:30 as 17:30) e "Pular contatos que ja receberam mensagem".
+   - Campanhas: crie, agende, inicie, pause e acompanhe. Para envios longos use as campanhas:
+     elas retomam sozinhas se a internet cair ou se o sistema for religado.
+   - Relatorios: envios por dia e por campanha.
+
+   2a MENSAGEM EM AUDIO (mensagem de voz)
+   - Na aba Mensagens, em "2a mensagem", escolha "Audio gravado" e envie o arquivo (mp3, m4a, ogg, opus, wav, aac; ate 16 MB).
+   - O sistema converte para o formato de mensagem de voz do WhatsApp. Ele aparece na conversa da pessoa como audio gravado
+     (com o microfone), logo depois que ela responder a saudacao.
+   - Para voltar ao texto, escolha "Texto". O audio fica salvo no computador (pasta uploads\audio).
+   - Depois de atualizar o sistema, rode npm install (o atualizar.ps1 ja faz isso): ele baixa o conversor de audio.
+
+   FOLLOW-UP (2 etapas) E CRM
+   - Na aba Mensagens ha dois cartoes de follow-up. Em cada um: ativar, tempo de espera, tipo (texto ou audio) e o conteudo.
+     Tempo: de 1 a 30 minutos OU de 1 a 5 horas (escolha a unidade).
+   - Follow-up 1: o contato LEU a primeira mensagem e nao respondeu no tempo escolhido (so detecta quem deixa a confirmacao
+     de leitura ligada no WhatsApp).
+   - Follow-up 2: depois que a 2a mensagem (texto ou audio) e enviada, o contato nao respondeu no tempo escolhido.
+   - Se o contato responder a qualquer momento, os follow-ups pendentes dele sao cancelados. Cada etapa envia no maximo 1 vez.
+   - Respeita o horario de envio e envia de 1 em 1 a 3 minutos. Vale para mensagens enviadas DEPOIS de ativar.
+   - Aba Relatorios = CRM: mostra quem respondeu e classifica em Interessada / Nao interessada / Sem classificacao pelas
+     palavras da resposta (nao e inteligencia artificial, pode errar). Corrija pelos botoes.
+   - Quem responde "pare", "sair", "nao me envie", "remover" etc. e bloqueado: nao recebe 2a mensagem, follow-up nem novas campanhas.
+     Para liberar, use "Liberar contato" na aba Relatorios.
+
+   CONTAS (2 WHATSAPP AO MESMO TEMPO) E PAINEL ADMIN
+   - O sistema liga a Conta 1 e a Conta 2 ao mesmo tempo. Cada conta tem WhatsApp, banco de dados, contatos, campanhas,
+     mensagens, audios, follow-up e CRM proprios. Nada se mistura entre elas.
+   - Conta 1 = a que voce ja usava (mantem o deandevboot.db e a sessao do WhatsApp). Conta 2 = nova: guarda tudo em data\conta2.
+   - No painel, no menu lateral, escolha a conta em "Conta (WhatsApp)". Na Conta 2, va em Integracoes e leia o QR Code
+     com o 2o numero (WhatsApp > Aparelhos conectados).
+   - PAINEL ADMIN: menu "Admin (todas as contas)" ou  http://localhost:3000/admin.html . Mostra em tempo real, para cada conta:
+     status, numero, tempo conectado, enviadas e erros de hoje, campanhas, follow-ups, CRM, grafico dos ultimos 7 dias,
+     alertas e uma lista de eventos (filtro "so erros"). Tem o botao "Reiniciar conexao" de cada conta.
+   - Cada conta abre um Chrome: conte de 600 MB a 1 GB de memoria por conta. Recomendado 8 GB de RAM.
+     A Conta 2 liga 20 segundos depois da Conta 1, para nao pesar o computador.
+   - Para renomear, desligar ou criar mais contas: copie accounts.exemplo.json para accounts.json e edite
+     ("enabled": false desliga a conta e economiza memoria). Depois reinicie o sistema.
+   - Dois numeros no mesmo computador NAO eliminam o risco de bloqueio: use numeros diferentes, esquente cada um
+     separadamente e mantenha os intervalos longos em cada conta.
+   - O atualizar.ps1 nao mexe no accounts.json nem na pasta data.
+
+4) ATUALIZAR (quando receber um deandevboot.zip novo)
+   1. Baixe o deandevboot.zip novo (vai para Downloads).
+   2. Feche o servidor (Ctrl + C).
+   3. No terminal, dentro da pasta do projeto:
+      .\atualizar.ps1
+      Se der erro de "scripts desabilitados":
+      powershell -ExecutionPolicy Bypass -File .\atualizar.ps1
+   4. Ligue de novo (node server.js) e aperte Ctrl + F5 no navegador.
+   O banco de dados, os contatos e a sessao do WhatsApp sao mantidos.
+
+5) SOBRE A PLANILHA CSV
+   - O sistema acha sozinho as colunas de nome e de telefone (ex.: "Nome do Salao", "Telefone / WhatsApp").
+   - Aceita separador virgula ou ponto e virgula.
+   - Importa so CELULARES (DDD + 9 digitos). Telefone fixo, linhas sem telefone e repetidos sao ignorados.
+     O resumo aparece no Console de Status.
+
+6) EVITAR ENVIAR DUAS VEZES AO MESMO CONTATO
+   - Em Configuracoes, a opcao "Pular contatos que ja receberam mensagem" vem ligada.
+   - Se o sistema parar e voce disparar de novo, so vao para quem ainda nao recebeu.
+   - Na aba Contatos, use o filtro "Nao enviados" para ver quem falta.
+
+7) PARA O NOTEBOOK NAO DORMIR (PowerShell como administrador)
+   powercfg /change standby-timeout-ac 0
+   powercfg /change hibernate-timeout-ac 0
+   powercfg /change monitor-timeout-ac 10
+   powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+   powercfg /setactive SCHEME_CURRENT
+   Deixe o notebook sempre na tomada e, se possivel, no cabo de rede.
+
+8) TROCANDO DE COMPUTADOR (levar seus dados)
+   - No computador ANTIGO, feche o sistema (Ctrl + C) e copie so este arquivo:  deandevboot.db
+     e, se usar a Conta 2, a pasta  data  (banco e audios da Conta 2)
+     (contatos, campanhas, historico e a 2a mensagem salva)
+   - No computador NOVO, instale normalmente e, antes de ligar, cole o deandevboot.db na pasta do projeto.
+   - Leia o QR Code de novo. A sessao do WhatsApp (pasta .wwebjs_auth) NAO se copia entre computadores.
+   - Nao deixe o sistema ligado nos DOIS computadores ao mesmo tempo com o mesmo WhatsApp.
+
+9) DADOS E SEGURANCA
+   - deandevboot.db : banco com contatos, campanhas e historico (criado sozinho no primeiro uso).
+   - .wwebjs_auth   : sessao do WhatsApp. NUNCA copie nem envie essa pasta: quem tiver ela acessa o WhatsApp.
+   - Evite deixar o projeto dentro do OneDrive (ex.: ...\OneDrive\Desktop). Prefira C:\deandevboot.
+   - Faca copia do deandevboot.db de vez em quando.
+
+10) PROBLEMAS COMUNS
+   - "node nao e reconhecido": instale o Node.js e feche/abra o VS Code.
+   - "Cannot find module ...server.js": o terminal esta na pasta errada. Use "dir" e veja se aparece o server.js.
+   - Porta 3000 em uso: feche o outro terminal ou rode:  Get-Process node | Stop-Process -Force
+   - QR Code nao aparece: abra http://localhost:3000 (nao o index.html direto) e aperte Ctrl + F5.
+   - net::ERR_NETWORK_CHANGED: a rede oscilou na hora de abrir o WhatsApp. O sistema tenta de novo sozinho
+     a cada 15 segundos. Se repetir sem parar, desligue VPN e confira a internet.
+   - Chrome nao encontrado: o sistema procura sozinho. Se estiver em outro lugar, rode no PowerShell:
+     setx CHROME_PATH "C:\caminho\do\chrome.exe"   e abra o terminal de novo.
+   - WhatsApp pediu o QR de novo: leia o QR Code outra vez.
+
+AVISO
+Este sistema usa uma biblioteca nao oficial do WhatsApp (whatsapp-web.js). Existe risco de bloqueio do numero.
+Use intervalos longos, o horario comercial e envie so para quem aceitou receber mensagens.
